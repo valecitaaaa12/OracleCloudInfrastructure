@@ -20,7 +20,7 @@ main.tf (HCL)  →  Repositorio GitHub  →  GitHub Actions  →  Oracle Cloud
 | `oci_core_subnet` | Subred pública `10.23.11.0/24` |
 | `oci_core_internet_gateway` | Internet Gateway |
 | `oci_core_default_route_table` | Route Table (`0.0.0.0/0` → IG) |
-| `oci_core_instance` | Instancia compute (Always Free) |
+| `oci_core_instance` | Instancia compute `VM.Standard.E5.Flex` (1 OCPU / 16 GB) |
 
 ## Estructura
 
@@ -108,11 +108,13 @@ terraform destroy -auto-approve
 
 ## Notas
 
-- **Capacidad**: en regiones saturadas OCI devuelve `500-InternalError, Out of host capacity`
-  para las VM gratuitas. Se comprueba la capacidad con
-  `create_compute_capacity_report` antes de reintentar.
-- **`VM.Standard.A1.Flex`** es ARM: exige una imagen `aarch64`
-  (`Oracle-Linux-8.10-aarch64`).
+- **Capacidad y forma de la instancia**: las formas gratuitas
+  (`VM.Standard.E2.1.Micro` y `VM.Standard.A1.Flex`) devolvieron
+  `500-InternalError, Out of host capacity` en `sa-saopaulo-1` en todas las
+  comprobaciones (se verificó con `create_compute_capacity_report`). Por eso se usa
+  **`VM.Standard.E5.Flex`** (1 OCPU / 16 GB, Oracle Linux 8.10 **x86_64**), que sí
+  reportó `AVAILABLE` y queda cubierta por el crédito del Free Trial.
+  Es una forma **de pago** (~0,03 USD/h): conviene apagarla o destruirla al terminar.
 - El nombre del compartment incluye un `timestamp()` en `main.tf`, por lo que
   cambia en cada `apply` (update in-place, no destructivo).
 - Claves fuera de git: `.gitignore` excluye `*.pem`, `keys/` e `id_rsa*`.
